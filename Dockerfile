@@ -1,7 +1,7 @@
 ARG BASE_IMAGE=ubuntu:noble
 ## Commit 079620d corresponds to Conan package nmos-cpp/cci.20260602
 ARG NMOS_CPP_VERSION=079620d88756aa138ede92d3f52a0102370307fe
-ARG NMOS_JS_VERSION=331ae7614e1003c4f1a64aeac405eb628190e9d9
+ARG NMOS_JS_TAG=t0
 
 ############################################################
 # Stage 1 — build nmos-cpp, certs, and assemble /home
@@ -87,7 +87,7 @@ RUN cd /home/nmos-cpp/Development/build && \
 ############################################################
 FROM node:20-bookworm-slim AS js-build
 
-ARG NMOS_JS_VERSION
+ARG NMOS_JS_TAG
 # Do not fail the build on lint warnings, and skip source maps to save space.
 ENV CI=false
 ENV GENERATE_SOURCEMAP=false
@@ -98,8 +98,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ## Get source for Sony nmos-js
 WORKDIR /home
-RUN curl --output - -fsSL https://codeload.github.com/sony/nmos-js/tar.gz/${NMOS_JS_VERSION} | tar zx -C . \
-    && mv ./nmos-js-${NMOS_JS_VERSION} ./nmos-js
+RUN curl --output - -fsSL "https://github.com/nagyj2/nmos-js-tmp/archive/refs/tags/${NMOS_JS_TAG}.tar.gz" | tar zxvf - -C . \
+    && mv ./nmos-js-tmp-${NMOS_JS_TAG} ./nmos-js
 
 ## Custom branding
 COPY NVIDIA_Logo_H_ForScreen_ForLightBG.png nmos-js.patch /home/nmos-js/Development/src/assets/

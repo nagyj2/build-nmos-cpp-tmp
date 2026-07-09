@@ -1,8 +1,10 @@
 NAME = nmos-cpp
-# grab the abrev commit SHA from Dockerfile
-VERSION = 1.2A-$(shell sed -n 's/.*NMOS_CPP_VERSION=\(.......\).*/\1/p' Dockerfile)
 # Get number of processors available and add 1
 NPROC = $(shell echo $(shell nproc)+1 | bc)
+# get tag to take
+TAG = $(shell cat .tag)
+# copy tag as version
+VERSION = $(shell cat .tag)
 
 .PHONY: all version build run save test tag_latest clean-docker-stopped-containers clean-docker-untagged-images
 
@@ -12,13 +14,13 @@ version:
 	@echo Docker image version: $(VERSION)
 
 build: version
-	docker build -t $(NAME):$(VERSION) --build-arg makemt=$(NPROC) .
+	docker build -t $(NAME):$(VERSION) --build-arg makemt=$(NPROC) --build-arg NMOS_JS_TAG=$(TAG) .
 
 buildnode: version
-	docker build -t $(NAME)-node:$(VERSION) --build-arg makemt=$(NPROC) --build-arg runnode=TRUE .
+	docker build -t $(NAME)-node:$(VERSION) --build-arg makemt=$(NPROC) --build-arg runnode=TRUE --build-arg NMOS_JS_TAG=$(TAG) .
 
 buildx: version
-	docker buildx build --platform linux/amd64,linux/arm64 -t rhastie/$(NAME):$(VERSION) --build-arg makemt=$(NPROC) --push .
+	docker buildx build --platform linux/amd64,linux/arm64 -t rhastie/$(NAME):$(VERSION) --build-arg makemt=$(NPROC) --build-arg NMOS_JS_TAG=$(TAG) --push .
 # Example below on how to push multi-arch manifest to NVIDIA GPU Cloud (NGC)
 #	docker buildx build --platform linux/amd64,linux/arm64 -t nvcr.io/nvidian/$(NAME):$(VERSION) --build-arg makemt=$(NPROC) --push .
 # Example below on how to push multi-arch manifest to Git Hub Packages
